@@ -4,7 +4,7 @@
   "description": "A calm, voice-first personal dashboard for your day.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f5ef",
-  "theme_color": "#101412",
+  "background_color": "#f5f6f1",
+  "theme_color": "#18392d",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

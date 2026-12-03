@@ -164,6 +164,17 @@ export default function DashboardHost() {
     const topbar = document?.querySelector(".topbar");
     const settings = document?.querySelector<HTMLButtonElement>("#settingsBtn");
     if (!document || !topbar) return;
+    const assistantSignIn = document.querySelector<HTMLButtonElement>("#assistantSignInBtn");
+    const chatNoticeText = document.querySelector<HTMLElement>("#chatNoticeText");
+    if (chatNoticeText) {
+      chatNoticeText.textContent = session
+        ? "Only messages you send are processed by Vercel AI Gateway and Google Gemini. Dashboard entries are not included."
+        : "Sign in to Daylight to use AI chat. Only messages you send are processed by Vercel AI Gateway and Google Gemini.";
+    }
+    if (assistantSignIn) {
+      assistantSignIn.hidden = Boolean(session);
+      assistantSignIn.onclick = () => setAuthOpen(true);
+    }
     let button = document.querySelector<HTMLButtonElement>("#daylightSyncBtn");
     if (!button) {
       button = document.createElement("button");
