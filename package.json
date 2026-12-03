@@ -1,0 +1,7 @@
+{
+  "name": "daylight-personal-assistant",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs" },
+  "dependencies": { "@google/genai": "^1.0.0" }
+}
