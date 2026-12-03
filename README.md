@@ -1,42 +1,48 @@
-# Daylight Personal Assistant MVP
+# Daylight Personal Assistant
 
-## Architecture
+Daylight is a mobile-first personal dashboard for daily priorities, tasks and app-managed reminders, habits, MBA study, career growth, content planning, evening reflections, and weekly reviews. The dashboard is an installable PWA. It works locally without an account; signing in enables private cross-device sync.
 
-Daylight is a mobile-first installable PWA. The dashboard and personal tracking data run in the browser; priorities, tasks, habits, MBA study, career actions, content ideas, and reviews are stored locally on this device. Netlify publishes the static app from `dist/` and runs the optional AI endpoint as a serverless function.
+## Current deployment layout
 
-## Optional AI companion
+- The repository root remains the existing static Netlify app and fallback.
+- `next-app/` is the Next.js 16 app intended for Vercel. Configure the Vercel project root directory as `next-app`.
+- `supabase/migrations/` contains the SQL migration for the account state table and its Row Level Security policies.
 
-The chat is off until the user enables it on the device. Only messages in the current conversation are sent to the Netlify Function, which calls Gemini through Netlify AI Gateway. Chat history is kept in memory only and is cleared on refresh or when AI chat is disabled. The function limits message lengths, output size, and requests per IP. The app does not send tasks, notes, reminders, or dashboard data to the model. AI replies can be wrong; review them before acting.
+The Next.js app currently hosts the existing dashboard inside a same-origin frame to preserve its tested phone UI. Supabase Auth uses email/password and `@supabase/ssr`; the browser uses the public publishable key. The database stores one JSON snapshot per signed-in user in `public.daylight_state`. RLS allows each authenticated user to access only their own row. Realtime sends changes to other signed-in devices.
 
-The Netlify AI Gateway needs a production deploy before it can serve requests. `@google/genai` is installed during the Netlify build. No provider API key is stored in the browser; the gateway injects its runtime credentials. The model can be changed with the Netlify site environment variable `DAYLIGHT_AI_MODEL` (default `gemini-3.1-flash-lite`). Netlify's free plan has a shared AI rate limit and credit usage; model rates and plan details can change. See [Netlify AI feature pricing](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/pricing-for-ai-features/).
+## Configure Vercel
 
-## Mobile layout and Netlify badge
+Set the project root to `next-app`, framework to Next.js, and add these environment variables to Production, Preview, and Development:
 
-On phones, Daylight uses focused Today, Growth, Reviews, and AI chat destinations with a fixed bottom navigation bar. The Netlify Free-plan badge is injected into an iframe and cannot be switched off in project settings on Free. The site's `script-src 'self'` Content Security Policy blocks that inline badge script while keeping Daylight's own same-origin scripts available.
+| Name | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (`sb_publishable_…`) |
 
-The dashboard covers daily priorities, tasks and app-managed reminders, habits, MBA sessions, career actions, content ideas, evening reflections, and weekly reviews. Optional voice capture uses browser speech recognition when available. This release captures dictated tasks; it does not yet provide an AI conversation or voice readback.
+The publishable key is designed for browser use and is protected by RLS. Never put a Supabase `service_role` or secret key in a `NEXT_PUBLIC_` variable.
 
-## Android alarm boundary
+After the first Vercel URL is available, in Supabase Dashboard → Authentication → URL Configuration, set the Site URL to the production Vercel URL and add `https://<your-vercel-domain>/auth/callback` to the redirect URL allow list. Add preview URLs there only if you plan to sign up from previews.
 
-This PWA cannot create guaranteed Samsung Clock alarms, keep an always-listening microphone, or run unrestricted background work. It checks reminders while the app is open/foregrounded. Browser notifications require permission and Android/browser lifecycle support. Use Samsung Clock or Gemini for dependable native alarms.
+## Local development
 
-## Growth path
+From `next-app/`:
 
-1. Keep refining the daily flows based on use.
-2. Add account-based sync only if multi-device access is needed.
-3. Consider native Android only if dependable system alarms, widgets, and background actions become essential.
+```sh
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
 
-The static app can be hosted on a free static hosting tier; provider quotas and custom domain fees vary. The MVP has no API cost. A future AI API is pay-as-you-go; backend and database costs depend on usage and hosting provider.
+Add the two Supabase values to `.env.local`. To create a production build, run `npm run build`; to check TypeScript, run `npm run typecheck`.
 
-## Run
+## Data and privacy
 
-Serve this folder from localhost using any static file server (for example, `py -m http.server 8000` from this folder), or deploy it to HTTPS hosting. Localhost and HTTPS support service workers and installation.
+Until sign-in, dashboard data stays in browser storage on that origin. Netlify and Vercel have separate browser storage, so data saved in the Netlify copy does not automatically move to the Vercel copy. Once signed in, Vercel stores the Daylight dashboard snapshot in Supabase. Chat remains optional and sends only the current conversation to the existing Netlify AI endpoint; it does not include dashboard data.
 
-## Install on Android
+## Reminder and voice limits
 
-1. Publish these static files to an HTTPS static hosting service.
-2. On the S25 Ultra, open the published HTTPS address in Chrome.
-3. Open Chrome's menu and choose **Install app** (or **Add to Home screen**, depending on the browser version).
-4. Launch Daylight from the new home-screen icon. Its offline shell is cached after the first successful visit.
+Daylight reminders are app-managed and are checked while the app is open. Browser notifications depend on permission and Android/browser lifecycle behavior. The PWA cannot set Samsung Clock alarms or provide unrestricted background microphone access. Use Samsung Clock for dependable native alarms.
 
-The project has no build step: upload `index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, and `icon.svg` together, preserving their filenames.
+## Cost notes
+
+This project uses the user's Supabase Free project and Vercel hosting. Free plan quotas and policies can change; verify current limits in the provider dashboards. AI calls use the existing Netlify AI Gateway allowance and may be subject to its quotas.
