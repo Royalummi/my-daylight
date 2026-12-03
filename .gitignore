@@ -1,3 +1,7 @@
 node_modules/
 .netlify/
 dist/
+.next/
+*.tsbuildinfo
+next-app/.env.local
+next-app/.env.*.local
