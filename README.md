@@ -10,6 +10,10 @@ The chat is off until the user enables it on the device. Only messages in the cu
 
 The Netlify AI Gateway needs a production deploy before it can serve requests. `@google/genai` is installed during the Netlify build. No provider API key is stored in the browser; the gateway injects its runtime credentials. The model can be changed with the Netlify site environment variable `DAYLIGHT_AI_MODEL` (default `gemini-3.1-flash-lite`). Netlify's free plan has a shared AI rate limit and credit usage; model rates and plan details can change. See [Netlify AI feature pricing](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/pricing-for-ai-features/).
 
+## Mobile layout and Netlify badge
+
+On phones, Daylight uses focused Today, Growth, Reviews, and AI chat destinations with a fixed bottom navigation bar. The Netlify Free-plan badge is injected into an iframe and cannot be switched off in project settings on Free. The site's `script-src 'self'` Content Security Policy blocks that inline badge script while keeping Daylight's own same-origin scripts available.
+
 The dashboard covers daily priorities, tasks and app-managed reminders, habits, MBA sessions, career actions, content ideas, evening reflections, and weekly reviews. Optional voice capture uses browser speech recognition when available. This release captures dictated tasks; it does not yet provide an AI conversation or voice readback.
 
 ## Android alarm boundary
