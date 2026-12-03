@@ -10,3 +10,9 @@
   to = "/.netlify/functions/assistant"
   status = 200
   force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Local scripts only; also prevents Netlify's inline-injected Free-plan badge.
+    Content-Security-Policy = "script-src 'self'"
