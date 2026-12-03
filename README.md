@@ -2,7 +2,13 @@
 
 ## Architecture
 
-This first release is a dependency-free, mobile-first installable PWA. `index.html`, `styles.css`, and `app.js` provide the dashboard and interactions; `manifest.webmanifest`, `sw.js`, and `icon.svg` support installation and an offline app shell. Data is stored locally in this browser on this device. There is no account, cloud sync, external service, or API charge.
+Daylight is a mobile-first installable PWA. The dashboard and personal tracking data run in the browser; priorities, tasks, habits, MBA study, career actions, content ideas, and reviews are stored locally on this device. Netlify publishes the static app from `dist/` and runs the optional AI endpoint as a serverless function.
+
+## Optional AI companion
+
+The chat is off until the user enables it on the device. Only messages in the current conversation are sent to the Netlify Function, which calls Gemini through Netlify AI Gateway. Chat history is kept in memory only and is cleared on refresh or when AI chat is disabled. The function limits message lengths, output size, and requests per IP. The app does not send tasks, notes, reminders, or dashboard data to the model. AI replies can be wrong; review them before acting.
+
+The Netlify AI Gateway needs a production deploy before it can serve requests. `@google/genai` is installed during the Netlify build. No provider API key is stored in the browser; the gateway injects its runtime credentials. The model can be changed with the Netlify site environment variable `DAYLIGHT_AI_MODEL` (default `gemini-3.1-flash-lite`). Netlify's free plan has a shared AI rate limit and credit usage; model rates and plan details can change. See [Netlify AI feature pricing](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/pricing-for-ai-features/).
 
 The dashboard covers daily priorities, tasks and app-managed reminders, habits, MBA sessions, career actions, content ideas, evening reflections, and weekly reviews. Optional voice capture uses browser speech recognition when available. This release captures dictated tasks; it does not yet provide an AI conversation or voice readback.
 
@@ -12,10 +18,9 @@ This PWA cannot create guaranteed Samsung Clock alarms, keep an always-listening
 
 ## Growth path
 
-1. Use the local MVP and refine the daily flows.
-2. Add an authenticated Node API and PostgreSQL if multi-device sync is needed.
-3. Add a server-side AI endpoint only after choosing a provider/model and budget. Keep API secrets on the server, never in the PWA.
-4. Consider native Android only if dependable system alarms, widgets, and background actions become essential.
+1. Keep refining the daily flows based on use.
+2. Add account-based sync only if multi-device access is needed.
+3. Consider native Android only if dependable system alarms, widgets, and background actions become essential.
 
 The static app can be hosted on a free static hosting tier; provider quotas and custom domain fees vary. The MVP has no API cost. A future AI API is pay-as-you-go; backend and database costs depend on usage and hosting provider.
 
