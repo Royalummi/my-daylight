@@ -45,7 +45,8 @@ function parseState(value: string | null): DaylightState | null {
 }
 
 export default function DashboardHost() {
-  const frameRef = useRef<HTMLIFrameElement>(null);
+  const dashboardRef = useRef<HTMLDivElement>(null);
+  const dashboardLoadRef = useRef<Promise<void> | null>(null);
   const clientRef = useRef<SupabaseBrowserClient | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const channelRef = useRef<{ unsubscribe: () => void } | null>(null);
@@ -60,6 +61,7 @@ export default function DashboardHost() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [configError, setConfigError] = useState("");
+  const [dashboardLoaded, setDashboardLoaded] = useState(false);
 
   const syncUser = useCallback(async (client: SupabaseBrowserClient, userId: string) => {
     setSyncStatus("Loading");
@@ -73,6 +75,7 @@ export default function DashboardHost() {
     if (data?.state && isObject(data.state)) {
       const merged = mergeState(data.state, local);
       window.localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new CustomEvent("daylight:state-updated", { detail: merged }));
       if (JSON.stringify(merged) !== JSON.stringify(data.state)) {
         const { error: saveError } = await client.from(table).upsert({ user_id: userId, state: merged as Json });
         setSyncStatus(saveError ? "Saved here" : "Synced");
@@ -93,6 +96,7 @@ export default function DashboardHost() {
         const nextState = payload.new && "state" in payload.new ? payload.new.state : null;
         if (isObject(nextState)) {
           window.localStorage.setItem(STORE_KEY, JSON.stringify(nextState));
+          window.dispatchEvent(new CustomEvent("daylight:state-updated", { detail: nextState }));
           setSyncStatus("Synced");
         }
       })
@@ -159,8 +163,8 @@ export default function DashboardHost() {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  const updateFrameAccountButton = useCallback(() => {
-    const document = frameRef.current?.contentDocument;
+  const updateDashboardAccountButton = useCallback(() => {
+    const document = window.document;
     const topbar = document?.querySelector(".topbar");
     const settings = document?.querySelector<HTMLButtonElement>("#settingsBtn");
     if (!document || !topbar) return;
@@ -190,8 +194,42 @@ export default function DashboardHost() {
   }, [session, syncStatus]);
 
   useEffect(() => {
-    updateFrameAccountButton();
-  }, [ready, session, syncStatus, updateFrameAccountButton]);
+    const mount = dashboardRef.current;
+    if (!ready || !mount) return;
+
+    if (!dashboardLoadRef.current) {
+      dashboardLoadRef.current = (async () => {
+        const response = await fetch("/dashboard/index.html", { cache: "no-store" });
+        if (!response.ok) throw new Error("Daylight dashboard could not be loaded.");
+        const source = new DOMParser().parseFromString(await response.text(), "text/html");
+        document.body.dataset.view = source.body.dataset.view || "today";
+        source.body.querySelectorAll("script").forEach((script) => script.remove());
+        mount.replaceChildren(...Array.from(source.body.childNodes, (node) => document.importNode(node, true)));
+
+        for (const src of ["/dashboard/app.js", "/dashboard/assistant.js"]) {
+          await new Promise<void>((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error("Daylight dashboard scripts could not be loaded."));
+            document.body.appendChild(script);
+          });
+        }
+      })();
+    }
+
+    let active = true;
+    void dashboardLoadRef.current.then(() => {
+      if (active) setDashboardLoaded(true);
+    }).catch((error: unknown) => {
+      if (active) setConfigError(error instanceof Error ? error.message : "Daylight dashboard could not be loaded.");
+    });
+    return () => { active = false; };
+  }, [ready]);
+
+  useEffect(() => {
+    if (dashboardLoaded) updateDashboardAccountButton();
+  }, [dashboardLoaded, session, syncStatus, updateDashboardAccountButton]);
 
   const submitAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -235,16 +273,10 @@ export default function DashboardHost() {
   if (!ready) return <main className="loading-screen">Opening Daylight…</main>;
 
   return (
-    <main className="daylight-host">
+    <div className="daylight-host">
       {configError && <div className="config-notice" role="status">{configError} The dashboard is still available on this device.</div>}
-      <iframe
-        ref={frameRef}
-        className="daylight-frame"
-        src="/dashboard/index.html"
-        title="Daylight personal dashboard"
-        allow="microphone; notifications"
-        onLoad={updateFrameAccountButton}
-      />
+      {!dashboardLoaded && <div className="dashboard-loading" role="status">Opening Daylight…</div>}
+      <div ref={dashboardRef} className="dashboard-mount" />
 
       {authOpen && (
         <div className="auth-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthOpen(false); }}>
@@ -270,7 +302,7 @@ export default function DashboardHost() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
