@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DaylightProvider } from '../lib/DaylightContext';
 import { colors } from '../theme';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
+import { supabase } from '../lib/supabase';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -27,6 +28,16 @@ function AppTabs() {
     }
   }, []);
 
+  useEffect(() => {
+    const syncAuthRefresh = (state: AppStateStatus | null | undefined) => {
+      if (state === 'active') void supabase.auth.startAutoRefresh();
+      else void supabase.auth.stopAutoRefresh();
+    };
+    syncAuthRefresh(AppState.currentState as AppStateStatus);
+    const subscription = AppState.addEventListener('change', syncAuthRefresh);
+    return () => { subscription.remove(); void supabase.auth.stopAutoRefresh(); };
+  }, []);
+
   return (
     <Tabs screenOptions={{
       headerShown: false,
@@ -40,6 +51,7 @@ function AppTabs() {
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color, size }) => <Ionicons name="calendar-clear-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
       <Tabs.Screen name="growth" options={{ title: 'Growth', tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
       <Tabs.Screen name="review" options={{ title: 'Review', tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
+      <Tabs.Screen name="assistant" options={{ title: 'Ask AI', tabBarIcon: ({ color, size }) => <Ionicons name="sparkles-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
     </Tabs>
   );
 }
@@ -47,3 +59,4 @@ function AppTabs() {
 export default function RootLayout() {
   return <SafeAreaProvider><DaylightProvider><AppTabs /></DaylightProvider></SafeAreaProvider>;
 }
+
