@@ -13,7 +13,7 @@ Configure the Vercel project root as `next-app`. These environment variables are
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase key, guarded by RLS |
 
-The project uses Vercel OIDC for AI Gateway authentication; no provider API key is in browser code. The assistant sends only the current chat messages to Vercel AI Gateway and Google Gemini. It does not send Daylight tasks, reminders, or notes. Chat is optional, memory-only, and requires a signed-in Daylight account. Current Gemini rates are about $0.25 per million input tokens and $1.50 per million output tokens; verify the live catalog because prices can change.
+AI chat uses Groq GPT-OSS 20B through the OpenAI-compatible Groq API. Set `GROQ_API_KEY` in Vercel Project Settings → Environment Variables for Production; keep it server-only and never add it to browser code. The assistant sends only the current chat messages to Groq. It does not send Daylight tasks, reminders, or notes. Chat is optional, memory-only, and requires a signed-in Daylight account. Groq Free includes rate limits; requests are not retained by default but may be temporarily retained for abuse and reliability monitoring. See [Groq data handling](https://console.groq.com/docs/your-data) and [current rate limits](https://console.groq.com/docs/rate-limits).
 
 ## Supabase
 
