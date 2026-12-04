@@ -168,8 +168,8 @@ export default function DashboardHost() {
     const chatNoticeText = document.querySelector<HTMLElement>("#chatNoticeText");
     if (chatNoticeText) {
       chatNoticeText.textContent = session
-        ? "Only messages you send are processed by Vercel AI Gateway and Google Gemini. Dashboard entries are not included."
-        : "Sign in to Daylight to use AI chat. Only messages you send are processed by Vercel AI Gateway and Google Gemini.";
+        ? "Only chat messages you send are processed by Groq GPT-OSS 20B. Dashboard entries are not included."
+        : "Sign in to Daylight to use AI chat. Only chat messages you send are processed by Groq GPT-OSS 20B.";
     }
     if (assistantSignIn) {
       assistantSignIn.hidden = Boolean(session);
@@ -273,3 +273,4 @@ export default function DashboardHost() {
     </main>
   );
 }
+
