@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Daylight",
+    "slug": "daylight-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "daylight",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#F5A562",
+          "defaultChannel": "daylight-reminders",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Daylight to listen when you tap the voice button.",
+          "speechRecognitionPermission": "Allow Daylight to turn your speech into text."
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.royalummi.daylight",
+      "permissions": ["SCHEDULE_EXACT_ALARM", "com.android.alarm.permission.SET_ALARM"],
+      "adaptiveIcon": {
+          "backgroundColor": "#18392D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "experiments": { "typedRoutes": true }
+  }
+}
