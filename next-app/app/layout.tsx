@@ -18,5 +18,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><head><link rel="stylesheet" href="/dashboard/styles.css" /><link rel="stylesheet" href="/dashboard/mobile.css" /></head><body>{children}</body></html>;
 }
+
