@@ -40,7 +40,10 @@ export async function POST(request: Request) {
 
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const authorization = request.headers.get("authorization");
+    const bearerToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (authorization && !bearerToken) return errorResponse("Sign in to Daylight before using AI chat.", 401);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(bearerToken);
     if (authError || !user) return errorResponse("Sign in to Daylight before using AI chat.", 401);
 
     const groqApiKey = process.env.GROQ_API_KEY;
@@ -75,7 +78,7 @@ export async function POST(request: Request) {
         return errorResponse("Groq rejected the API key or model request. Check the GROQ_API_KEY setting.", 503);
       }
       if (groqResponse.status === 429) {
-        return errorResponse("Groq’s current usage limit has been reached. Please wait and try again.", 429);
+        return errorResponse("Groq's current usage limit has been reached. Please wait and try again.", 429);
       }
       return errorResponse("Daylight couldn't get a reply just now. Please try again.", 502);
     }
@@ -97,3 +100,4 @@ export async function POST(request: Request) {
     return errorResponse("Daylight couldn't connect to its AI service. Please try again.", 502);
   }
 }
+
