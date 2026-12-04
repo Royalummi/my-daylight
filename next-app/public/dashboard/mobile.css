@@ -28,3 +28,6 @@ body[data-view="plan"] #home>.greeting,body[data-view="plan"] #home>.focus-card,
  .assistant-modal-head{padding:calc(15px + env(safe-area-inset-top)) 18px 14px}.chat-messages{padding:18px 16px}.assistant-form{margin:0 12px;padding:7px}.assistant-form textarea{font-size:16px;min-height:40px}.chat-mic,.chat-send{width:42px;height:42px;border-radius:13px}.chat-footnote{font-size:10px;margin-bottom:10px}
 }
 @media(prefers-reduced-motion:reduce){.nav-item,.assistant-dialog{scroll-behavior:auto;transition:none}}
+.icon{fill:none!important;stroke:currentColor!important;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){#home>footer{display:none}}
+
