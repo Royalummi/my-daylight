@@ -1,5 +1,5 @@
 (() => {
-  const consentKey = "daylight-ai-consent-v1";
+  const consentKey = "daylight-ai-consent-v2";
   const dialog = document.querySelector("#assistantDialog");
   const consent = document.querySelector("#assistantConsent");
   const chat = document.querySelector("#assistantChat");
