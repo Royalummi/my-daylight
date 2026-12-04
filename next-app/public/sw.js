@@ -1,4 +1,4 @@
-const CACHE = "daylight-next-shell-v1";
+const CACHE = "daylight-next-shell-v2";
 const ASSETS = ["/", "/manifest.webmanifest", "/dashboard/index.html", "/dashboard/styles.css", "/dashboard/app.js", "/dashboard/assistant.js", "/dashboard/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -24,3 +24,4 @@ self.addEventListener("fetch", (event) => {
     return response;
   })));
 });
+
