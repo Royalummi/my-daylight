@@ -4,7 +4,7 @@ Daylight is a mobile-first PWA for daily priorities, app-managed reminders, habi
 
 ## Vercel app
 
-The current app is `next-app/`, built with Next.js and deployed to Vercel. The repository root still contains the previous static Netlify version while that site is being retired; do not use it for new features.
+The current app is `next-app/`, built with Next.js and deployed to Vercel. The dashboard now mounts directly in the Next.js document (no iframe) while its existing static interaction scripts are migrated incrementally.
 
 Configure the Vercel project root as `next-app`. These environment variables are already configured in the connected Vercel project:
 
