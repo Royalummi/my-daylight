@@ -52,6 +52,7 @@ function AppTabs() {
       <Tabs.Screen name="growth" options={{ title: 'Growth', tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
       <Tabs.Screen name="review" options={{ title: 'Review', tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
       <Tabs.Screen name="assistant" options={{ title: 'Ask AI', tabBarIcon: ({ color, size }) => <Ionicons name="sparkles-outline" size={size} color={typeof color === 'string' ? color : colors.green} /> }} />
+      <Tabs.Screen name="reset-password" options={{ href: null }} />
     </Tabs>
   );
 }
