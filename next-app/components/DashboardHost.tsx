@@ -289,7 +289,7 @@ export default function DashboardHost() {
               <div className="auth-actions"><button className="auth-signout" onClick={() => void signOut()}>Sign out</button><button className="auth-secondary" onClick={() => setAuthOpen(false)}>Back to Daylight</button></div>
             </> : <>
               <h1 id="auth-title">{authMode === "signin" ? "Sync your Daylight." : "Create your account."}</h1>
-              <p className="auth-copy">Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data.</p>
+              <p className="auth-copy">{authMode === "signup" ? "Daylight is invite-only. New accounts can only be created with an email address approved by the owner." : "Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data."}</p>
               <form onSubmit={submitAuth}>
                 <label className="auth-field">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
                 <label className="auth-field">Password<input type="password" autoComplete={authMode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
