@@ -5,6 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, PageHeader } from '../components/ui';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Linking from 'expo-linking';
 import { daylightApiUrl, supabase } from '../lib/supabase';
 import { colors } from '../theme';
 
@@ -23,7 +24,9 @@ export default function AssistantScreen() {
   const [acceptedConsent, setAcceptedConsent] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const [forgotPassword, setForgotPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState('');
   const [status, setStatus] = useState('');
@@ -53,6 +56,21 @@ export default function AssistantScreen() {
     if (result.error) { setStatus(result.error.message); return; }
     if (isSignUp && !result.data.session) setStatus('Check your email to confirm your account, then sign in here.');
     else setStatus('');
+  }
+
+  async function sendPasswordReset() {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) { setStatus('Enter your email address first.'); return; }
+    setBusy(true); setStatus('');
+    try {
+      const redirectTo = Linking.createURL('reset-password');
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+      if (error) throw error;
+      setForgotPassword(false);
+      setStatus('If an account uses that address, password reset instructions are on their way. Check your inbox and spam folder.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not send the reset email. Please try again.');
+    } finally { setBusy(false); }
   }
 
   async function enableAi() {
@@ -97,12 +115,13 @@ export default function AssistantScreen() {
       {!session ? <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Card style={styles.authCard}>
           <View style={styles.avatar}><Ionicons name="sunny" size={22} color="#A85B25" /></View>
-          <Text style={styles.cardTitle}>{isSignUp ? 'Create your Daylight account' : 'Sign in to continue'}</Text>
-          <Text style={styles.copy}>Use the same Daylight account as the web app to securely access AI chat.</Text>
+          <Text style={styles.cardTitle}>{forgotPassword ? 'Reset your password' : isSignUp ? 'Create your Daylight account' : 'Sign in to continue'}</Text>
+          <Text style={styles.copy}>{forgotPassword ? 'We’ll email you a secure link to choose a new password.' : 'Sign in to sync your Daylight data to your Supabase account. AI chat is separate and only sends messages when you enable it.'}</Text>
           <TextInput value={email} onChangeText={setEmail} placeholder="Email address" placeholderTextColor="#929E97" keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={styles.field} />
-          <TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#929E97" secureTextEntry autoComplete={isSignUp ? 'new-password' : 'password'} style={styles.field} />
-          <Pressable disabled={busy} onPress={() => void signIn()} style={styles.primary}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{isSignUp ? 'Create account' : 'Sign in'}</Text>}</Pressable>
-          <Pressable onPress={() => { setIsSignUp(!isSignUp); setStatus(''); }}><Text style={styles.switch}>{isSignUp ? 'Already have an account? Sign in' : 'New to Daylight? Create an account'}</Text></Pressable>
+          {!forgotPassword && <View style={styles.passwordWrap}><TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#929E97" secureTextEntry={!showPassword} autoComplete={isSignUp ? 'new-password' : 'password'} style={[styles.field, styles.passwordField]} /><Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'} onPress={() => setShowPassword(!showPassword)} hitSlop={10} style={styles.passwordToggle}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} /></Pressable></View>}
+          <Pressable disabled={busy} onPress={() => void (forgotPassword ? sendPasswordReset() : signIn())} style={styles.primary}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{forgotPassword ? 'Send reset link' : isSignUp ? 'Create account' : 'Sign in'}</Text>}</Pressable>
+          {!isSignUp && !forgotPassword && <Pressable onPress={() => { setForgotPassword(true); setStatus(''); }}><Text style={styles.forgot}>Forgot password?</Text></Pressable>}
+          <Pressable onPress={() => { setIsSignUp(!isSignUp); setForgotPassword(false); setStatus(''); }}><Text style={styles.switch}>{isSignUp ? 'Already have an account? Sign in' : forgotPassword ? 'Back to sign in' : 'New to Daylight? Create an account'}</Text></Pressable>
           {status ? <Text accessibilityLiveRegion="polite" style={styles.status}>{status}</Text> : null}
         </Card>
       </ScrollView> : !consent ? <ScrollView contentContainerStyle={styles.page}>
@@ -130,7 +149,7 @@ export default function AssistantScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas }, fill: { flex: 1 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: { paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between' }, signOut: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginTop: 8 }, page: { paddingHorizontal: 20, paddingBottom: 24, flexGrow: 1, justifyContent: 'center' },
-  authCard: { padding: 20 }, privacyCard: { padding: 21 }, avatar: { width: 45, height: 45, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }, cardTitle: { color: colors.ink, fontSize: 19, fontWeight: '700', letterSpacing: -0.3 }, copy: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }, field: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#FBFCF9', borderRadius: 13, paddingHorizontal: 13, paddingVertical: 12, marginTop: 12, color: colors.ink, fontSize: 13 }, primary: { minHeight: 46, borderRadius: 13, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginTop: 14, paddingHorizontal: 14 }, primaryText: { color: '#fff', fontWeight: '700', fontSize: 13 }, disabled: { opacity: 0.42 }, switch: { color: colors.green, textAlign: 'center', fontWeight: '700', fontSize: 12, marginTop: 15 }, status: { color: colors.danger, fontSize: 12, lineHeight: 17, marginTop: 12 },
+  authCard: { padding: 20 }, privacyCard: { padding: 21 }, avatar: { width: 45, height: 45, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }, cardTitle: { color: colors.ink, fontSize: 19, fontWeight: '700', letterSpacing: -0.3 }, copy: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }, field: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#FBFCF9', borderRadius: 13, paddingHorizontal: 13, paddingVertical: 12, marginTop: 12, color: colors.ink, fontSize: 13 }, passwordWrap: { position: 'relative', justifyContent: 'center' }, passwordField: { paddingRight: 48 }, passwordToggle: { position: 'absolute', right: 15, top: 24, alignItems: 'center', justifyContent: 'center' }, primary: { minHeight: 46, borderRadius: 13, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginTop: 14, paddingHorizontal: 14 }, primaryText: { color: '#fff', fontWeight: '700', fontSize: 13 }, disabled: { opacity: 0.42 }, forgot: { color: colors.orange, textAlign: 'right', fontWeight: '700', fontSize: 12, marginTop: 13 }, switch: { color: colors.green, textAlign: 'center', fontWeight: '700', fontSize: 12, marginTop: 15 }, status: { color: colors.danger, fontSize: 12, lineHeight: 17, marginTop: 12 },
   consentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 19 }, consentText: { flex: 1, color: colors.ink, fontSize: 12, lineHeight: 17 }, chatShell: { flex: 1 }, messages: { paddingHorizontal: 20, paddingBottom: 14, flexGrow: 1 }, welcome: { flex: 1, justifyContent: 'center', paddingVertical: 20 }, prompt: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 15, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 13, marginTop: 9 }, promptText: { flex: 1, color: colors.ink, fontSize: 12, lineHeight: 17 }, bubble: { maxWidth: '88%', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18, marginTop: 10 }, userBubble: { alignSelf: 'flex-end', backgroundColor: colors.green }, assistantBubble: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }, bubbleText: { color: colors.ink, fontSize: 13, lineHeight: 19 }, userText: { color: '#fff' }, thinking: { flexDirection: 'row', alignItems: 'center', gap: 9 }, chatStatus: { color: colors.danger, paddingHorizontal: 20, fontSize: 11, marginBottom: 7 }, composer: { minHeight: 52, marginHorizontal: 14, borderRadius: 19, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, paddingLeft: 14, paddingRight: 6, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 8 }, input: { flex: 1, maxHeight: 110, color: colors.ink, fontSize: 13, paddingTop: 9, paddingBottom: 8 }, send: { width: 39, height: 39, borderRadius: 14, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' }, footnote: { color: colors.muted, fontSize: 9, textAlign: 'center', marginTop: 7, marginBottom: 2 }, disable: { alignSelf: 'center', paddingVertical: 7 }, disableText: { color: colors.muted, fontSize: 10 },
 });
 
