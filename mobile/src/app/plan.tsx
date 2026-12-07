@@ -32,14 +32,14 @@ export default function PlanScreen() {
       Alert.alert('Could not open Clock', 'Open Samsung Clock and set the alarm there.');
     }
   }
-  const withReminder = tasks.filter((task) => task.reminderAt && !task.completed);
-  const anytime = tasks.filter((task) => !task.reminderAt || task.completed);
+  const withReminder = tasks.filter((task) => (task.reminderAt || task.time) && !task.completed);
+  const anytime = tasks.filter((task) => (!task.reminderAt && !task.time) || task.completed);
 
   return <SafeAreaView style={styles.safe} edges={['top']}><ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
     <PageHeader kicker="A little structure" title="Plan your day." subtitle="Make space for the important things, with room to breathe." />
     <Card style={styles.summary}><View style={styles.summaryIcon}><Ionicons name="sparkles-outline" size={21} color={colors.orange} /></View><View style={{ flex: 1 }}><Text style={styles.summaryTitle}>{tasks.filter((task) => !task.completed).length} things left in your plan</Text><Text style={styles.summaryBody}>Small steps are still progress.</Text></View><Pressable accessibilityLabel="Add a task" style={styles.addCircle} onPress={() => setComposer(true)}><Ionicons name="add" size={21} color="#fff" /></Pressable></Card>
     <Pressable style={styles.clockLaunch} onPress={() => void setClockAlarm()}><View style={styles.clockLaunchIcon}><Ionicons name="alarm-outline" size={20} color="#A85B25" /></View><View style={{ flex: 1 }}><Text style={styles.clockLaunchTitle}>Set a Samsung Clock alarm</Text><Text style={styles.clockLaunchText}>A real Android alarm that rings from Clock</Text></View><Ionicons name="open-outline" size={16} color={colors.muted} /></Pressable>
-    <SectionTitle title="At a time" subtitle="Daylight reminders show as Android notifications." />
+    <SectionTitle title="At a time" subtitle="Android reminders notify you; web reminders only work while the web app is open." />
     <Card style={styles.list}>{withReminder.length ? withReminder.map((task) => <TaskRow key={task.id} task={task} onToggle={() => toggle(task)} onDelete={() => remove(task)} />) : <EmptyState icon="alarm-outline" title="No reminders yet" body="Add a task and choose a reminder time." />}</Card>
     <SectionTitle title="Whenever works" />
     <Card style={styles.list}>{anytime.length ? anytime.map((task) => <TaskRow key={task.id} task={task} onToggle={() => toggle(task)} onDelete={() => remove(task)} />) : <EmptyState icon="checkmark-done-outline" title="A clear list" body="Add a task when something comes to mind." />}</Card>
