@@ -1,4 +1,5 @@
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { Ionicons } from '@expo/vector-icons';
 import { ResultCode, startActivityAsync } from 'expo-intent-launcher';
 import { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -89,16 +90,16 @@ export function TaskComposer({ visible, onClose, onSave, initialTitle = '' }: {
           <Text style={styles.title}>Add to your day</Text>
           <TextInput autoFocus value={title} onChangeText={setTitle} placeholder="What would you like to do?" placeholderTextColor={colors.muted} style={styles.input} returnKeyType="done" onSubmitEditing={() => void save()} />
           <Pressable style={styles.timeButton} onPress={() => { setPickerValue(reminder ?? new Date()); setShowPicker(true); }}>
-            <Text style={styles.timeIcon}>◷</Text>
+            <Ionicons name="time-outline" size={22} color={colors.orange} />
             <View style={{ flex: 1 }}>
               <Text style={styles.timeTitle}>{reminder ? reminder.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Add a reminder'}</Text>
               <Text style={styles.timeHint}>An app notification at a time you choose</Text>
             </View>
-            {reminder ? <Pressable hitSlop={12} onPress={() => setReminder(null)}><Text style={styles.clear}>×</Text></Pressable> : <Text style={styles.chevron}>›</Text>}
+            {reminder ? <Pressable accessibilityLabel="Remove reminder time" hitSlop={12} onPress={() => setReminder(null)}><Ionicons name="close-circle" size={20} color={colors.muted} /></Pressable> : <Ionicons name="chevron-forward" size={17} color={colors.muted} />}
           </Pressable>
           {showPicker && <DateTimePicker value={pickerValue} mode="time" display="spinner" onChange={onTimeChange} />}
           <Pressable style={styles.save} onPress={() => void save()}><Text style={styles.saveText}>Add to today</Text></Pressable>
-          {reminder && Platform.OS === 'android' && <Pressable style={styles.clockButton} onPress={() => void setSamsungAlarm()}><Text style={styles.clockIcon}>◴</Text><View style={{ flex: 1 }}><Text style={styles.clockTitle}>Set a real alarm in Samsung Clock</Text><Text style={styles.clockHint}>Clock opens for you to confirm it</Text></View><Text style={styles.chevron}>›</Text></Pressable>}
+          {reminder && Platform.OS === 'android' && <Pressable style={styles.clockButton} onPress={() => void setSamsungAlarm()}><Ionicons name="alarm-outline" size={22} color={colors.orange} /><View style={{ flex: 1 }}><Text style={styles.clockTitle}>Set a real alarm in Samsung Clock</Text><Text style={styles.clockHint}>Clock opens for you to confirm it</Text></View><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>}
           <Pressable style={styles.cancel} onPress={close}><Text style={styles.cancelText}>Maybe later</Text></Pressable>
         </View>
       </View>
@@ -114,6 +115,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 25, fontWeight: '700', marginTop: 8, marginBottom: 18 },
   input: { backgroundColor: colors.surface, minHeight: 58, borderRadius: 16, paddingHorizontal: 17, fontSize: 16, color: colors.ink, borderWidth: 1, borderColor: colors.line },
   timeButton: { marginTop: 13, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 13 },
-  timeIcon: { fontSize: 23, color: colors.green }, timeTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' }, timeHint: { color: colors.muted, fontSize: 11, marginTop: 3 }, clear: { fontSize: 22, color: colors.muted, paddingHorizontal: 4 }, chevron: { color: colors.muted, fontSize: 24 },
+  timeTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' }, timeHint: { color: colors.muted, fontSize: 11, marginTop: 3 },
   save: { backgroundColor: colors.green, borderRadius: 16, minHeight: 54, marginTop: 22, justifyContent: 'center', alignItems: 'center' }, saveText: { color: '#fff', fontSize: 15, fontWeight: '700' }, clockButton: { marginTop: 11, minHeight: 58, borderRadius: 15, backgroundColor: colors.orangeSoft, borderWidth: 1, borderColor: '#F3DEC8', padding: 12, flexDirection: 'row', alignItems: 'center', gap: 11 }, clockIcon: { fontSize: 22, color: '#A85B25' }, clockTitle: { fontSize: 12, fontWeight: '700', color: colors.ink }, clockHint: { marginTop: 3, fontSize: 10, color: colors.muted }, cancel: { alignItems: 'center', padding: 14 }, cancelText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
 });
+

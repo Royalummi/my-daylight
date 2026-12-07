@@ -20,8 +20,9 @@ export function EmptyState({ icon, title, body }: { icon: keyof typeof Ionicons.
 }
 
 const styles = StyleSheet.create({
-  header: { paddingTop: 6, paddingBottom: 19 }, kicker: { color: colors.green, fontSize: 10, fontWeight: '800', letterSpacing: 1.6 }, title: { color: colors.ink, fontSize: 31, lineHeight: 38, letterSpacing: -0.6, fontWeight: '700', marginTop: 5 }, subtitle: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 25, marginBottom: 11 }, sectionText: { fontSize: 16, fontWeight: '700', color: colors.ink }, sectionSub: { color: colors.muted, fontSize: 11, marginTop: 4 }, action: { fontSize: 12, fontWeight: '700', color: colors.green },
-  card: { borderRadius: 21, backgroundColor: colors.surface, padding: 17, borderWidth: 1, borderColor: colors.line },
+  header: { paddingTop: 7, paddingBottom: 17 }, kicker: { color: colors.orange, fontSize: 10, fontWeight: '800', letterSpacing: 1.35 }, title: { color: colors.ink, fontSize: 30, lineHeight: 36, letterSpacing: -0.7, fontWeight: '700', marginTop: 5 }, subtitle: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 23, marginBottom: 10 }, sectionText: { fontSize: 15, fontWeight: '700', color: colors.ink }, sectionSub: { color: colors.muted, fontSize: 11, marginTop: 4 }, action: { fontSize: 12, fontWeight: '700', color: colors.orange },
+  card: { borderRadius: 18, backgroundColor: colors.surface, padding: 16, borderWidth: 1, borderColor: colors.line },
   empty: { paddingVertical: 16, alignItems: 'center' }, emptyIcon: { backgroundColor: colors.greenSoft, width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }, emptyTitle: { fontSize: 14, fontWeight: '700', color: colors.ink }, emptyBody: { color: colors.muted, fontSize: 12, marginTop: 4, textAlign: 'center', lineHeight: 18 },
 });
+

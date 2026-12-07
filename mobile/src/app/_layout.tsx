@@ -42,7 +42,7 @@ function AppTabs() {
     <Tabs screenOptions={{
       headerShown: false,
       sceneStyle: { backgroundColor: colors.canvas },
-      tabBarActiveTintColor: colors.green,
+      tabBarActiveTintColor: colors.orange,
       tabBarInactiveTintColor: '#82908B',
       tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginBottom: 2 },
       tabBarStyle: { backgroundColor: '#FFFFFF', borderTopColor: colors.line, height: 66, paddingTop: 7, paddingBottom: 5 },
