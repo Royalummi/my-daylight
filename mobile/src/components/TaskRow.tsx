@@ -14,4 +14,5 @@ export function TaskRow({ task, onToggle, onDelete }: { task: DayTask; onToggle:
   </View>;
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 53, borderBottomWidth: 1, borderBottomColor: '#EFF1EC', gap: 12 }, check: { width: 22, height: 22, borderRadius: 8, borderWidth: 1.5, borderColor: '#B7C4BD', alignItems: 'center', justifyContent: 'center' }, checked: { backgroundColor: colors.green, borderColor: colors.green }, copy: { flex: 1 }, label: { fontSize: 14, lineHeight: 19, color: colors.ink, fontWeight: '500' }, done: { textDecorationLine: 'line-through', color: '#8D9A94' }, time: { fontSize: 11, color: colors.muted, marginTop: 3 }, remove: { padding: 6 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 53, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 12 }, check: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: '#BBC4D0', alignItems: 'center', justifyContent: 'center' }, checked: { backgroundColor: colors.orange, borderColor: colors.orange }, copy: { flex: 1 }, label: { fontSize: 14, lineHeight: 19, color: colors.ink, fontWeight: '500' }, done: { textDecorationLine: 'line-through', color: colors.muted }, time: { fontSize: 11, color: colors.muted, marginTop: 3 }, remove: { padding: 6 } });
+
