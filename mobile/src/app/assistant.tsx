@@ -25,7 +25,6 @@ export default function AssistantScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState('');
@@ -49,13 +48,10 @@ export default function AssistantScreen() {
     const cleanEmail = email.trim();
     if (!cleanEmail || password.length < 6) { setStatus('Enter your email and a password with at least 6 characters.'); return; }
     setBusy(true); setStatus('');
-    const result = isSignUp
-      ? await supabase.auth.signUp({ email: cleanEmail, password })
-      : await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
     setBusy(false);
-    if (result.error) { setStatus(result.error.message); return; }
-    if (isSignUp && !result.data.session) setStatus('Check your email to confirm your account, then sign in here.');
-    else setStatus('');
+    if (error) { setStatus(error.message); return; }
+    setStatus('');
   }
 
   async function sendPasswordReset() {
@@ -115,13 +111,13 @@ export default function AssistantScreen() {
       {!session ? <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Card style={styles.authCard}>
           <View style={styles.avatar}><Ionicons name="sunny" size={22} color="#A85B25" /></View>
-          <Text style={styles.cardTitle}>{forgotPassword ? 'Reset your password' : isSignUp ? 'Create your Daylight account' : 'Sign in to continue'}</Text>
-          <Text style={styles.copy}>{forgotPassword ? 'We’ll email you a secure link to choose a new password.' : 'Sign in to sync your Daylight data to your Supabase account. AI chat is separate and only sends messages when you enable it.'}</Text>
+          <Text style={styles.cardTitle}>{forgotPassword ? 'Reset your password' : 'Sign in to continue'}</Text>
+          <Text style={styles.copy}>{forgotPassword ? 'We’ll email you a secure link to choose a new password.' : 'This Daylight account is reserved for its owner. Account creation is disabled.'}</Text>
           <TextInput value={email} onChangeText={setEmail} placeholder="Email address" placeholderTextColor="#929E97" keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={styles.field} />
-          {!forgotPassword && <View style={styles.passwordWrap}><TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#929E97" secureTextEntry={!showPassword} autoComplete={isSignUp ? 'new-password' : 'password'} style={[styles.field, styles.passwordField]} /><Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'} onPress={() => setShowPassword(!showPassword)} hitSlop={10} style={styles.passwordToggle}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} /></Pressable></View>}
-          <Pressable disabled={busy} onPress={() => void (forgotPassword ? sendPasswordReset() : signIn())} style={styles.primary}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{forgotPassword ? 'Send reset link' : isSignUp ? 'Create account' : 'Sign in'}</Text>}</Pressable>
+          {!forgotPassword && <View style={styles.passwordWrap}><TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#929E97" secureTextEntry={!showPassword} autoComplete="current-password" style={[styles.field, styles.passwordField]} /><Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'} onPress={() => setShowPassword(!showPassword)} hitSlop={10} style={styles.passwordToggle}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} /></Pressable></View>}
+          <Pressable disabled={busy} onPress={() => void (forgotPassword ? sendPasswordReset() : signIn())} style={styles.primary}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{forgotPassword ? 'Send reset link' : 'Sign in'}</Text>}</Pressable>
           {!isSignUp && !forgotPassword && <Pressable onPress={() => { setForgotPassword(true); setStatus(''); }}><Text style={styles.forgot}>Forgot password?</Text></Pressable>}
-          <Pressable onPress={() => { setIsSignUp(!isSignUp); setForgotPassword(false); setStatus(''); }}><Text style={styles.switch}>{isSignUp ? 'Already have an account? Sign in' : forgotPassword ? 'Back to sign in' : 'New to Daylight? Create an account'}</Text></Pressable>
+          {forgotPassword ? <Pressable onPress={() => { setForgotPassword(false); setStatus(''); }}><Text style={styles.switch}>Back to sign in</Text></Pressable> : <Text style={styles.switch}>Account access is managed by the owner.</Text>}
           {status ? <Text accessibilityLiveRegion="polite" style={styles.status}>{status}</Text> : null}
         </Card>
       </ScrollView> : !consent ? <ScrollView contentContainerStyle={styles.page}>

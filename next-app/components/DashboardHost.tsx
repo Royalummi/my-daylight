@@ -55,7 +55,6 @@ export default function DashboardHost() {
   const [session, setSession] = useState<Session | null>(null);
   const [syncStatus, setSyncStatus] = useState("On this device");
   const [authOpen, setAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -238,24 +237,10 @@ export default function DashboardHost() {
     setBusy(true);
     setMessage("");
     try {
-      if (authMode === "signin") {
-        const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-        setMessage("Signed in. Loading your Daylight data…");
-        setAuthOpen(false);
-      } else {
-        const { data, error } = await client.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback` }
-        });
-        if (error) throw error;
-        if (!data.session) setMessage("Check your email to confirm the account, then sign in here.");
-        else {
-          setMessage("Account created. Importing this device’s Daylight data…");
-          setAuthOpen(false);
-        }
-      }
+      const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw error;
+      setMessage("Signed in. Loading your Daylight data…");
+      setAuthOpen(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not complete sign in. Please try again.");
     } finally {
@@ -288,14 +273,13 @@ export default function DashboardHost() {
               <p className="auth-message">Sync status: {syncStatus}</p>
               <div className="auth-actions"><button className="auth-signout" onClick={() => void signOut()}>Sign out</button><button className="auth-secondary" onClick={() => setAuthOpen(false)}>Back to Daylight</button></div>
             </> : <>
-              <h1 id="auth-title">{authMode === "signin" ? "Sync your Daylight." : "Create your account."}</h1>
-              <p className="auth-copy">Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data.</p>
+              <h1 id="auth-title">Sync your Daylight.</h1>
+              <p className="auth-copy">Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data. This Daylight account is reserved for its owner; account creation is disabled.</p>
               <form onSubmit={submitAuth}>
                 <label className="auth-field">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-                <label className="auth-field">Password<input type="password" autoComplete={authMode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-                <div className="auth-actions"><button className="auth-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : authMode === "signin" ? "Sign in and sync" : "Create account"}</button></div>
+                <label className="auth-field">Password<input type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+                <div className="auth-actions"><button className="auth-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : "Sign in and sync"}</button></div>
               </form>
-              <button className="auth-switch" onClick={() => { setAuthMode(authMode === "signin" ? "signup" : "signin"); setMessage(""); }}>{authMode === "signin" ? "New to Daylight? Create an account" : "Already have an account? Sign in"}</button>
               <p className="auth-message" role="status">{message}</p>
               <p className="auth-privacy">The app remains usable in local mode. Supabase stores one private JSON snapshot per signed-in account; Row Level Security prevents other users from reading it.</p>
             </>}
