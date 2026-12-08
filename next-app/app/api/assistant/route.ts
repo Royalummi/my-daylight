@@ -100,4 +100,3 @@ export async function POST(request: Request) {
     return errorResponse("Daylight couldn't connect to its AI service. Please try again.", 502);
   }
 }
-

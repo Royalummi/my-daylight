@@ -1,0 +1,397 @@
+/* Daylight app wiring around Juice's generated dashboard system. */
+:root {
+  --paper: var(--bg-paper);
+  --white: var(--bg-surface);
+  --ink: var(--ink-navy);
+  --muted: var(--ink-muted);
+  --line: var(--line-soft);
+  --green: var(--ink-navy);
+  --lime: var(--accent-orange-soft);
+}
+
+html,
+body {
+  background: var(--bg-paper);
+  color: var(--ink-navy);
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100dvh;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.top-bar.topbar {
+  height: auto;
+  min-height: 62px;
+  border: 0;
+  padding-right: 12px;
+}
+
+.greeting-wrap h1 {
+  font-size: 18px;
+}
+
+.greeting-wrap p {
+  min-height: 17px;
+}
+
+.dashboard-content {
+  padding-top: 4px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.dashboard-view {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-view.active {
+  display: flex;
+}
+
+.dashboard-content .capture-card {
+  margin: 0;
+}
+
+.voice-status {
+  margin: -8px 4px 0;
+  padding: 0 8px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.voice-status:empty {
+  display: none;
+}
+
+.top-action,
+.avatar.avatar-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-mid);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--ink-navy);
+  box-shadow: none;
+}
+
+.top-action {
+  margin-left: 4px;
+  padding: 0;
+}
+
+.avatar.avatar-btn {
+  flex: 0 0 38px;
+  padding: 0;
+  overflow: visible;
+}
+
+#daylightSyncBtn.account-sync-button {
+  min-height: 34px;
+  margin: 0 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-mid);
+  background: var(--bg-surface);
+  color: var(--ink-body);
+  font-size: 10px;
+}
+
+.priority-head,
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.priority-head {
+  margin: 0 0 8px;
+}
+
+.priority-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.priority-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  background: var(--bg-paper);
+  color: var(--ink-body);
+  font-size: 11px;
+}
+
+.priority-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-orange-deep);
+}
+
+.priority-pill button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 17px;
+}
+
+.priority-empty {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.priority-card .task-list {
+  margin-top: 10px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.task-row {
+  min-width: 0;
+}
+
+.check-circle {
+  flex: 0 0 20px;
+  padding: 0;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.task-row.done .check-circle {
+  background: var(--accent-orange);
+}
+
+.task-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task-time {
+  max-width: 82px;
+  text-align: right;
+  white-space: normal;
+}
+
+.task-delete {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-subtle);
+  font-size: 17px;
+}
+
+.add-inline,
+.metric-action {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--accent-orange-deep);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 0;
+}
+
+.habit-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.habit-row::-webkit-scrollbar {
+  display: none;
+}
+
+.habit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  background: var(--bg-paper);
+  color: var(--ink-body);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.habit-pill.done {
+  border-color: #fed7aa;
+  background: var(--accent-orange-soft);
+  color: var(--accent-orange-deep);
+}
+
+.habit-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #cbd2df;
+}
+
+.habit-pill.done .habit-dot {
+  background: var(--accent-orange-deep);
+}
+
+.habit-row .empty-state {
+  min-width: 100%;
+  padding: 10px 0;
+}
+
+.metric-card {
+  min-width: 0;
+}
+
+.metric-value {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.metric-action {
+  margin-top: auto;
+  font-size: 11px;
+}
+
+.page-heading {
+  padding: 10px 2px 3px;
+}
+
+.page-heading h2 {
+  margin-top: 5px;
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+
+.page-heading p,
+.helper-copy,
+.reminder-note {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.page-heading p {
+  margin-top: 4px;
+}
+
+.reminder-note {
+  margin-top: 12px;
+  font-size: 10px;
+}
+
+.growth-action h3,
+.review-card h3 {
+  margin-top: 8px;
+  font-size: 19px;
+  letter-spacing: -0.35px;
+}
+
+.growth-action .helper-copy,
+.review-card .helper-copy {
+  margin: 10px 0 13px;
+}
+
+.outline-button {
+  min-height: 40px;
+  border-color: var(--line-mid);
+  color: var(--ink-body);
+}
+
+.content-list {
+  width: 100%;
+}
+
+.content-item {
+  align-items: flex-start;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.content-status {
+  flex: none;
+  color: var(--accent-orange-deep);
+  background: var(--accent-orange-soft);
+}
+
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 14px 2px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.text-button {
+  color: var(--accent-orange-deep);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(245, 158, 11, 0.4);
+  outline-offset: 2px;
+}
+
+.assistant-dialog .primary-button,
+.assistant-dialog .chat-bubble.user {
+  background: var(--ink-navy);
+}
+
+.assistant-dialog .consent-check input {
+  accent-color: var(--accent-orange-deep);
+}
+
+@media (max-width: 430px) {
+  .top-bar.topbar {
+    padding-left: 12px;
+    padding-right: 10px;
+  }
+
+  #daylightSyncBtn.account-sync-button {
+    margin: 0 2px;
+    padding: 7px 6px;
+  }
+
+  .dashboard-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
