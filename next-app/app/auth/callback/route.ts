@@ -4,10 +4,19 @@ import type { Database } from "../../../lib/supabase/database.types";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const response = NextResponse.redirect(new URL("/", request.url));
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const next = requestedNext === "/reset-password" ? requestedNext : "/";
+  const failed = new URL(next, request.url);
+  failed.searchParams.set("auth", "error");
+  const response = NextResponse.redirect(new URL(next, request.url));
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!code || !url || !key) return NextResponse.redirect(new URL("/?auth=error", request.url));
+  if (request.nextUrl.searchParams.has("error_code") || request.nextUrl.searchParams.has("error")) {
+    const errorCode = request.nextUrl.searchParams.get("error_code") || "link_invalid";
+    failed.searchParams.set("error_code", errorCode);
+    return NextResponse.redirect(failed);
+  }
+  if (!code || !url || !key) return NextResponse.redirect(failed);
 
   const supabase = createServerClient<Database>(url, key, {
     cookies: {
@@ -18,6 +27,6 @@ export async function GET(request: NextRequest) {
     }
   });
   const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) return NextResponse.redirect(new URL("/?auth=error", request.url));
+  if (error) return NextResponse.redirect(failed);
   return response;
 }
