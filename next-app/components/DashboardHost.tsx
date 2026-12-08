@@ -58,6 +58,7 @@ export default function DashboardHost() {
   const [authMode, setAuthMode] = useState<"signin" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [configError, setConfigError] = useState("");
@@ -298,7 +299,7 @@ export default function DashboardHost() {
               <p className="auth-copy">{authMode === "reset" ? "We’ll send a secure, one-time link to reset your password." : "Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data. This Daylight account is reserved for its owner; account creation is disabled."}</p>
               <form onSubmit={submitAuth}>
                 <label className="auth-field">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-                {authMode === "signin" && <label className="auth-field">Password<input type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+                {authMode === "signin" && <label className="auth-field">Password<div className="auth-password-wrap"><input type={showPassword ? "text" : "password"} autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /><button className="auth-password-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button></div></label>}
                 <div className="auth-actions"><button className="auth-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : authMode === "reset" ? "Send reset link" : "Sign in and sync"}</button></div>
               </form>
               <button className="auth-switch" onClick={() => { setAuthMode(authMode === "signin" ? "reset" : "signin"); setMessage(""); }}>{authMode === "signin" ? "Forgot password?" : "Back to sign in"}</button>
