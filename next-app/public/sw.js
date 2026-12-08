@@ -1,4 +1,5 @@
-const CACHE = "daylight-next-shell-v2";
+// Increment this when the shell changes so installed PWAs replace stale assets.
+const CACHE = "daylight-next-shell-v3";
 const ASSETS = ["/", "/manifest.webmanifest", "/dashboard/index.html", "/dashboard/styles.css", "/dashboard/app.js", "/dashboard/assistant.js", "/dashboard/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -24,4 +25,3 @@ self.addEventListener("fetch", (event) => {
     return response;
   })));
 });
-
