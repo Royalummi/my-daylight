@@ -9,8 +9,8 @@ body[data-view="plan"] #home>.greeting,body[data-view="plan"] #home>.focus-card,
 @media(max-width:700px){
  html{scroll-padding-top:68px}
  body{min-height:100dvh;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
- .app-shell{width:100%;max-width:520px;margin:auto;padding:0 18px calc(96px + env(safe-area-inset-bottom))}
- .topbar{position:sticky;top:0;z-index:35;height:58px;margin:0 -18px;padding:0 17px;background:rgba(246,247,242,.92);backdrop-filter:blur(16px);border-color:rgba(24,57,45,.08)}
+ .app-shell{width:100%;max-width:520px;margin:auto;padding:0 12px calc(96px + env(safe-area-inset-bottom))}
+ .topbar{position:sticky;top:0;z-index:35;height:58px;margin:0 -12px;padding:0 11px;background:rgba(246,247,242,.92);backdrop-filter:blur(16px);border-color:rgba(24,57,45,.08)}
  .brand{font-size:18px;gap:8px}.brand-mark{width:28px;height:28px;border-radius:10px}.avatar{min-width:40px;min-height:40px}
  .topbar-action{width:40px;height:40px;margin-right:8px}
  .greeting{padding:25px 0 15px}.greeting h1{font-size:38px;line-height:1.02;margin:9px 0 7px;letter-spacing:-.055em}.greeting .subtle{font-size:13px}
