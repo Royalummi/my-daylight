@@ -55,6 +55,7 @@ export default function DashboardHost() {
   const [session, setSession] = useState<Session | null>(null);
   const [syncStatus, setSyncStatus] = useState("On this device");
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -145,21 +146,33 @@ export default function DashboardHost() {
   }, [syncUser]);
 
   useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== STORE_KEY || !event.newValue || !sessionRef.current || !clientRef.current) return;
+    const queueCloudSave = (value?: string | null) => {
+      if (!sessionRef.current || !clientRef.current) return;
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      setSyncStatus("Saving");
-      const state = parseState(event.newValue);
+      const state = parseState(value ?? window.localStorage.getItem(STORE_KEY));
       if (!state) return;
+      setSyncStatus("Saving");
       const userId = sessionRef.current.user.id;
       const client = clientRef.current;
       saveTimerRef.current = setTimeout(async () => {
-        const { error } = await client.from(table).upsert({ user_id: userId, state: state as Json });
-        setSyncStatus(error ? "Saved here" : "Synced");
+        try {
+          const { error } = await client.from(table).upsert({ user_id: userId, state: state as Json });
+          setSyncStatus(error ? "Saved here" : "Synced");
+        } catch {
+          setSyncStatus("Saved here");
+        }
       }, 700);
     };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === STORE_KEY && event.newValue) queueCloudSave(event.newValue);
+    };
+    const handleLocalChange = () => queueCloudSave();
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    window.addEventListener("daylight:local-state-changed", handleLocalChange);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("daylight:local-state-changed", handleLocalChange);
+    };
   }, []);
 
   const updateDashboardAccountButton = useCallback(() => {
@@ -237,6 +250,14 @@ export default function DashboardHost() {
     setBusy(true);
     setMessage("");
     try {
+      if (authMode === "reset") {
+        const redirectTo = new URL("/auth/callback?next=%2Freset-password", window.location.origin).toString();
+        const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+        if (error) throw error;
+        setAuthMode("signin");
+        setMessage("If an account uses that address, reset instructions are on their way. Check your inbox and spam folder.");
+        return;
+      }
       const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
       setMessage("Signed in. Loading your Daylight data…");
@@ -274,12 +295,13 @@ export default function DashboardHost() {
               <div className="auth-actions"><button className="auth-signout" onClick={() => void signOut()}>Sign out</button><button className="auth-secondary" onClick={() => setAuthOpen(false)}>Back to Daylight</button></div>
             </> : <>
               <h1 id="auth-title">Sync your Daylight.</h1>
-              <p className="auth-copy">Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data. This Daylight account is reserved for its owner; account creation is disabled.</p>
+              <p className="auth-copy">{authMode === "reset" ? "We’ll send a secure, one-time link to reset your password." : "Sign in to sync your tasks, habits, study notes, and reviews across your devices. Signing in imports this device’s saved Daylight data. This Daylight account is reserved for its owner; account creation is disabled."}</p>
               <form onSubmit={submitAuth}>
                 <label className="auth-field">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-                <label className="auth-field">Password<input type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-                <div className="auth-actions"><button className="auth-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : "Sign in and sync"}</button></div>
+                {authMode === "signin" && <label className="auth-field">Password<input type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+                <div className="auth-actions"><button className="auth-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : authMode === "reset" ? "Send reset link" : "Sign in and sync"}</button></div>
               </form>
+              <button className="auth-switch" onClick={() => { setAuthMode(authMode === "signin" ? "reset" : "signin"); setMessage(""); }}>{authMode === "signin" ? "Forgot password?" : "Back to sign in"}</button>
               <p className="auth-message" role="status">{message}</p>
               <p className="auth-privacy">The app remains usable in local mode. Supabase stores one private JSON snapshot per signed-in account; Row Level Security prevents other users from reading it.</p>
             </>}
@@ -289,4 +311,3 @@ export default function DashboardHost() {
     </div>
   );
 }
-
