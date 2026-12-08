@@ -30,4 +30,3 @@ body[data-view="plan"] #home>.greeting,body[data-view="plan"] #home>.focus-card,
 @media(prefers-reduced-motion:reduce){.nav-item,.assistant-dialog{scroll-behavior:auto;transition:none}}
 .icon{fill:none!important;stroke:currentColor!important;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){#home>footer{display:none}}
-

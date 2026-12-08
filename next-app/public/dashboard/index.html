@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7fa">
   <meta name="description" content="A calm, voice-first personal dashboard for your day.">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="mobile.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="juice-cleaner.css">
   <title>Daylight — Personal assistant</title>
 </head>
 <body data-view="today">
   <div class="app-shell">
-    <header class="top-bar topbar">
+    <header class="top-bar">
       <div class="brand-group">
         <div class="sun-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12m-14.14 0 2.12-2.12m9.9-9.9 2.12-2.12"/></svg></div>
         <div class="greeting-wrap"><h1 id="greetingTitle">Good morning</h1><p id="todayDate"></p></div>
@@ -22,46 +22,46 @@
 
     <main id="home" class="dashboard-content">
       <section id="todaySection" class="dashboard-view active" aria-label="Today">
-        <form class="capture-card" id="captureForm" autocomplete="off">
-          <input type="text" id="captureInput" class="capture-input" placeholder="Capture a task or thought…" aria-label="Capture a task or thought">
-          <button type="button" class="icon-btn mic-btn" id="voiceBtn" aria-label="Start voice capture" title="Voice capture"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
-          <button type="submit" class="icon-btn send-btn" aria-label="Add task"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button>
-        </form>
-        <p id="voiceStatus" class="voice-status" aria-live="polite">Type or use voice capture when your browser supports it.</p>
+        <section class="capture-hero" aria-label="Voice task capture">
+          <button type="button" class="voice-primary-btn" id="voiceBtn" aria-label="Start voice capture" aria-pressed="false">
+            <span class="voice-icon-wrap" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></span>
+            <span class="voice-copy"><span class="voice-title">Capture with voice</span><span id="voiceStatus" class="voice-sub" aria-live="polite">Tap to speak a priority or task</span></span>
+          </button>
+          <form class="capture-row" id="captureForm" autocomplete="off">
+            <input type="text" id="captureInput" class="capture-input" placeholder="Or type a task for today…" aria-label="Type a task for today">
+            <button type="submit" class="send-btn" aria-label="Add task"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button>
+          </form>
+        </section>
 
         <section class="card priority-card" aria-label="Today's priorities and tasks">
-          <div class="card-header"><h2 class="card-title">Today’s priorities</h2><span class="card-meta" id="priorityBadge">0 done</span></div>
+          <div class="card-header"><h2 class="card-title">Today’s focus</h2><span class="card-meta" id="priorityBadge">0 / 0 done</span></div>
           <div class="progress-track" role="progressbar" aria-label="Today’s task progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="priorityProgress" style="width:0%"></div></div>
-          <div class="priority-head"><span class="eyebrow">YOUR TOP 3</span><button id="todayAddPriorityBtn" class="text-button" type="button">＋ Add</button></div>
           <div class="priority-list" id="priorityList"></div>
           <div class="task-list" id="taskList"></div>
-          <button id="todayAddTaskBtn" class="add-inline" type="button">＋ Add a task</button>
+          <div class="priority-head today-actions"><button id="todayAddPriorityBtn" class="text-btn" type="button">＋ Priority</button><button id="todayAddTaskBtn" class="text-btn" type="button">＋ Task</button></div>
         </section>
 
         <section class="card" aria-label="Habits">
           <div class="card-header"><h2 class="card-title">Habits &amp; reminders</h2><span class="card-meta" id="habitBadge">0 today</span></div>
           <div class="habit-row" id="todayHabitList"></div>
-          <p class="reminder-note">Daylight checks app reminders while it’s open. It doesn’t set Android system alarms.</p>
+          <p class="reminder-note">Daylight reminders work while the app is open. Use Samsung Clock for system alarms.</p>
         </section>
 
-        <section class="analytics-grid" aria-label="Your week at a glance">
-          <article class="metric-card"><div class="metric-top"><div class="metric-icon orange" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><span class="metric-value" id="studyTotal">0 min</span></div><div><div class="metric-title">MBA study</div><div class="metric-sub">Logged this week</div></div><button type="button" id="todayLogStudyBtn" class="metric-action">Log a session</button></article>
-          <article class="metric-card"><div class="metric-top"><div class="metric-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 20h18M5 16l5-5 4 3 6-8M15 6h5v5"/></svg></div><span class="metric-value" id="careerTotal">0</span></div><div><div class="metric-title">Career steps</div><div class="metric-sub">Actions this week</div></div><button type="button" id="todayAddCareerBtn" class="metric-action">Add an action</button></article>
-          <article class="metric-card"><div class="metric-top"><div class="metric-icon orange" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><span class="metric-value" id="contentCount">0</span></div><div><div class="metric-title">Content ideas</div><div class="metric-sub">In your studio</div></div><button type="button" id="todayAddContentBtn" class="metric-action">Capture an idea</button></article>
-          <article class="metric-card"><div class="metric-top"><div class="metric-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><span class="metric-value" id="reviewCount">0</span></div><div><div class="metric-title">Reviews</div><div class="metric-sub">Saved reflections</div></div><button type="button" id="todayReviewBtn" class="metric-action">Open reviews</button></article>
-        </section>
+        <button type="button" id="todayReviewBtn" class="quick-link-card" aria-label="Open evening review">
+          <span class="quick-link-left"><span class="metric-icon blue" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span><span class="quick-link-title">Evening review</span><span class="quick-link-sub">Wrap up today and clear your mind</span></span></span><svg class="chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
       </section>
 
-      <section id="planSection" class="dashboard-view" aria-label="Plan">
-        <div class="page-heading"><span class="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h2>Your plan</h2><p>Tasks, priorities, and small habits for today.</p></div>
+      <section id="planSection" class="dashboard-view" aria-label="Tasks">
+        <div class="page-heading"><span class="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h2>Tasks &amp; priorities</h2><p>Everything for today, in one place.</p></div>
         <section class="card"><div class="card-header"><h3 class="card-title">Tasks</h3><button id="addTaskBtn" class="text-button" type="button">＋ Add task</button></div><div class="task-list" id="planTaskList"></div></section>
         <section class="card"><div class="card-header"><h3 class="card-title">Today’s priorities</h3><button id="addPriorityBtn" class="text-button" type="button">＋ Add priority</button></div><div class="priority-list" id="planPriorityList"></div><p class="helper-copy">Choose up to three things that would make today feel meaningful.</p></section>
         <section class="card"><div class="card-header"><h3 class="card-title">Habits</h3><button id="addHabitBtn" class="text-button" type="button">＋ Add habit</button></div><div class="habit-row" id="habitList"></div></section>
         <section class="card"><div class="card-header"><h3 class="card-title">Reminders</h3></div><p class="helper-copy">App reminders are checked while Daylight is open and rely on browser notification permission. For dependable Android alarms, use the Samsung Clock app.</p></section>
       </section>
 
-      <section id="growthSection" class="dashboard-view" aria-label="Growth">
-        <div class="page-heading"><span class="eyebrow">KEEP MOVING</span><h2>Your growth</h2><p>Small steps in study, work, and creative practice.</p></div>
+      <section id="growthSection" class="dashboard-view" aria-label="Focus areas">
+        <div class="page-heading"><span class="eyebrow">KEEP MOVING</span><h2>Focus areas</h2><p>Study, career, and content planning.</p></div>
         <section class="card growth-action"><div class="metric-top"><div><span class="eyebrow">MBA STUDY</span><h3 id="growthStudyTotal">0 min this week</h3></div><div class="metric-icon orange" aria-hidden="true">M</div></div><p class="helper-copy">Log a focused study session to keep your learning visible.</p><button type="button" id="logStudyBtn" class="outline-button">＋ Log a session</button></section>
         <section class="card growth-action"><div class="metric-top"><div><span class="eyebrow">CAREER</span><h3 id="growthCareerTotal">0 actions this week</h3></div><div class="metric-icon blue" aria-hidden="true">↗</div></div><p class="helper-copy">Record the practical steps you take toward your next role.</p><button type="button" id="addCareerBtn" class="outline-button">＋ Add a career action</button></section>
         <section class="card growth-action"><div class="metric-top"><div><span class="eyebrow">CONTENT STUDIO</span><h3 id="growthContentCount">Your ideas</h3></div><div class="metric-icon orange" aria-hidden="true">✳</div></div><p class="helper-copy">Keep post, video, and story ideas in one place.</p><button type="button" id="addContentBtn" class="outline-button">＋ Capture an idea</button><div id="contentList" class="content-list"></div></section>
@@ -78,13 +78,12 @@
 
     <nav class="bottom-nav" aria-label="Main navigation">
       <button type="button" class="nav-item active" data-target="todaySection" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
-      <button type="button" class="nav-item" data-target="planSection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Plan</span></button>
-      <button type="button" class="nav-item" data-target="growthSection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4m6 4V7m6 9V4"/></svg><span>Growth</span></button>
+      <button type="button" class="nav-item" data-target="planSection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tasks</span></button>
+      <button type="button" class="nav-item" data-target="growthSection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4m6 4V7m6 9V4"/></svg><span>Focus</span></button>
       <button type="button" class="nav-item" data-target="reviewSection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Review</span></button>
     </nav>
   </div><dialog id="entryDialog"><form method="dialog" id="entryForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><span class="eyebrow">QUICK CAPTURE</span><h2 id="dialogTitle">Add something</h2><div id="dialogFields"></div><div class="dialog-actions"><button class="outline-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="save">Save</button></div></form></dialog>
 <dialog id="reviewDialog"><form method="dialog" id="reviewForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><span class="eyebrow" id="reviewEyebrow">DAILY RESET</span><h2 id="reviewTitle">Take a breath.</h2><div id="reviewPrompts"></div><div class="dialog-actions"><button class="outline-button" value="cancel">Close</button><button class="primary-button" value="save">Save review</button></div></form></dialog>
 <dialog id="assistantDialog" class="assistant-dialog"><section class="assistant-modal"><header class="assistant-modal-head"><div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2.5 12h3m13 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/></svg></span><span>Daylight companion</span></div><button id="closeAssistantBtn" class="dialog-close" aria-label="Close assistant">×</button></header><div id="assistantConsent" class="assistant-consent"><span class="eyebrow">PRIVATE BY DESIGN</span><h2>A thinking partner, when you choose.</h2><p>Only messages you send are processed by Groq GPT-OSS 20B. Your tasks, reminders, and dashboard data are not included. Chat history stays in memory for this visit, and the dashboard works without AI. Groq offers a free usage tier with limits; requests may be temporarily retained for abuse and reliability monitoring. Avoid passwords, account details, and highly sensitive information.</p><label class="consent-check"><input id="aiConsentCheck" type="checkbox"><span>I understand and want to enable AI replies on this device.</span></label><div class="consent-actions"><button id="enableAiBtn" class="primary-button" disabled>Enable AI chat</button><button id="disableAiBtn" class="text-button" hidden>Disable AI chat</button></div></div><div id="assistantChat" class="assistant-chat" hidden><div class="chat-notice" id="chatNotice"><span id="chatNoticeText">Sign in to Daylight to use AI chat. Only messages you send are processed by Groq GPT-OSS 20B.</span><button type="button" id="assistantSignInBtn">Sign in</button></div><div id="chatMessages" class="chat-messages" aria-live="polite"><div class="assistant-welcome"><span class="welcome-sun"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span><h3>What would help right now?</h3><p>I can help you plan, reflect, study, or shape an idea.</p><div class="starter-prompts"><button type="button" data-prompt="Help me make a calm, realistic plan for today.">Plan my day</button><button type="button" data-prompt="Teach me one MBA concept in simple terms, then quiz me.">Study MBA</button><button type="button" data-prompt="Help me reflect on today. Ask one question at a time.">Reflect with me</button></div></div></div><div id="chatStatus" class="chat-status" aria-live="polite"></div><form id="assistantForm" class="assistant-form"><button type="button" id="assistantMicBtn" class="chat-mic" aria-label="Dictate a message"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></button><textarea id="assistantInput" rows="1" maxlength="1200" placeholder="Message Daylight…" aria-label="Message Daylight"></textarea><button class="chat-send" aria-label="Send message"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-5 14-2.5-6.5zM11.5 12.5 19 5"/></svg></button></form><p class="chat-footnote">AI replies may be imperfect. Check important information before acting.</p></div></section></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><script src="app.js" defer></script><script src="assistant.js" defer></script></body></html>
-
 
